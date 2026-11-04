@@ -4,6 +4,8 @@
 OUTPUT_DIR = output
 VENV_DIR = .venv
 SEARCH_TERMS_DIR = search_terms
+# .env holds 1Password references (op://...); op run resolves them into the env
+OP_RUN = op run --env-file=$(CURDIR)/.env --
 
 # Default target
 .PHONY: all
@@ -17,7 +19,7 @@ pubmed:
 		echo "Error: PubMed search term file not found!"; \
 		exit 1; \
 	fi
-	@source $(VENV_DIR)/bin/activate && python prisma.py search --databases pubmed
+	@source $(VENV_DIR)/bin/activate && $(OP_RUN) python prisma.py search --databases pubmed
 	@echo "PubMed search completed. Results saved to $(OUTPUT_DIR)/pubmed_results.bib"
 
 # Run Scopus search
@@ -28,7 +30,7 @@ scopus:
 		echo "Error: Scopus search term file not found!"; \
 		exit 1; \
 	fi
-	@source $(VENV_DIR)/bin/activate && python prisma.py search --databases scopus
+	@source $(VENV_DIR)/bin/activate && $(OP_RUN) python prisma.py search --databases scopus
 	@echo "Scopus search completed. Results saved to $(OUTPUT_DIR)/scopus_results.bib"
 
 # Run deduplication on all result files
@@ -172,14 +174,14 @@ clean-all:
 .PHONY: test
 test:
 	@echo "Running tests..."
-	@source $(VENV_DIR)/bin/activate && python -m tests.test_search_terms
+	@source $(VENV_DIR)/bin/activate && $(OP_RUN) python -m tests.test_search_terms
 	@echo "Tests completed."
 
 # Run Scopus test
 .PHONY: test-scopus
 test-scopus:
 	@echo "Running Scopus API test..."
-	@source $(VENV_DIR)/bin/activate && python -m tests.test_scopus
+	@source $(VENV_DIR)/bin/activate && $(OP_RUN) python -m tests.test_scopus
 	@echo "Scopus test completed."
 
 # Help
